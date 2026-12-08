@@ -1,0 +1,64 @@
+# ===== KYROX Anti-Raid config =====
+
+# Lag machine detector
+# false = ALERT ONLY: staff get an alert and can teleport, nothing is frozen (farms are safe)
+# true  = FREEZE: the whole chunk's redstone is frozen
+# You can also switch this in the /antiraid menu.
+freeze-mode: false
+toggle-limit: 50        # redstone toggles at ONE block...
+window-seconds: 5       # ...inside this many seconds = lag machine
+
+lava-alerts: true
+command-monitor: true
+block-command-block-execution: false   # true = command blocks can't run any commands
+
+# The chosen ones. Only they can use locked-commands. They can never be banned.
+# Add by name or UUID. Best way: run in CONSOLE: antiraid owner add YourName
+owners: []
+
+# Allow only not bannable
+# Players here can't be banned/kicked, even by an OP.
+# Add by name or UUID. Console: antiraid unbannable add Name
+unbannable: []
+
+# Only owners and the console can use these (OPs can't).
+locked-commands:
+  - stop
+  - restart
+  - reload
+  - rl
+  - give
+  - tpall
+  - op
+  - deop
+
+# Nobody in-game can use these, not even owners (console only).
+console-only-commands:
+  - lp
+  - luckperms
+
+# Commands that can't target an owner or unbannable player.
+protect-commands:
+  - ban
+  - ban-ip
+  - banip
+  - tempban
+  - tempbanip
+  - ipban
+  - kick
+
+# Staff get alerted when a non-owner uses these.
+watched-commands:
+  - op
+  - deop
+  - gamemode
+  - give
+  - execute
+  - fill
+  - setblock
+  - tp
+  - teleport
+  - kill
+  - gamerule
+  - whitelist
+  - pardon
