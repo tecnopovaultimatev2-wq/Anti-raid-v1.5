@@ -95,11 +95,19 @@ public class KyroxAntiRaid extends JavaPlugin implements Listener {
         saveDefaultConfig();
         loadSettings();
         getServer().getPluginManager().registerEvents(this, this);
-        Bukkit.getScheduler().runTaskTimer(this, () -> {
-            clocks.clear();
-            cbSeen.clear();
+        Bukkit.getScheduler().runTaskTimer(this, new Runnable() {
+            @Override
+            public void run() {
+                clocks.clear();
+                cbSeen.clear();
+            }
         }, 600L, 600L);
-        Bukkit.getScheduler().runTaskTimer(this, this::scanInventories, 40L, 20L);
+        Bukkit.getScheduler().runTaskTimer(this, new Runnable() {
+            @Override
+            public void run() {
+                scanInventories();
+            }
+        }, 40L, 20L);
         getLogger().info("Kyrox Anti-Raid enabled.");
     }
 
@@ -160,7 +168,9 @@ public class KyroxAntiRaid extends JavaPlugin implements Listener {
                 }
                 if (a[1].equalsIgnoreCase("remove")) {
                     List<String> out = new ArrayList<String>();
-                    for (String x : list) if (!x.equalsIgnoreCase(name)) out.add(x);
+                    for (String x : list) {
+                        if (!x.equalsIgnoreCase(name)) out.add(x);
+                    }
                     save(path, out);
                     s.sendMessage("Removed " + name + " from " + path + ".");
                     return true;
@@ -173,14 +183,18 @@ public class KyroxAntiRaid extends JavaPlugin implements Listener {
 
     // ================= helpers =================
     private Set<String> lowerSet(List<String> in) {
-        Set<String> s = new HashSet<String>();
-        for (String x : in) s.add(x.toLowerCase().replaceFirst("^/+", "").trim());
-        return s;
+        Set<String> out = new HashSet<String>();
+        for (String x : in) {
+            out.add(x.toLowerCase().replaceFirst("^/+", "").trim());
+        }
+        return out;
     }
 
     private boolean matches(List<String> list, Player p) {
-        for (String s : list) {
-            if (s.equalsIgnoreCase(p.getName()) || s.equalsIgnoreCase(p.getUniqueId().toString())) return true;
+        for (String x : list) {
+            if (x.equalsIgnoreCase(p.getName()) || x.equalsIgnoreCase(p.getUniqueId().toString())) {
+                return true;
+            }
         }
         return false;
     }
@@ -196,10 +210,14 @@ public class KyroxAntiRaid extends JavaPlugin implements Listener {
     private boolean isProtectedToken(String t) {
         List<String> all = new ArrayList<String>(getConfig().getStringList("owners"));
         all.addAll(getConfig().getStringList("unbannable"));
-        for (String s : all) if (s.equalsIgnoreCase(t)) return true;
+        for (String x : all) {
+            if (x.equalsIgnoreCase(t)) return true;
+        }
         for (Player op : Bukkit.getOnlinePlayers()) {
             if (isProtected(op) && op.getAddress() != null && op.getAddress().getAddress() != null
-                    && op.getAddress().getAddress().getHostAddress().equals(t)) return true;
+                    && op.getAddress().getAddress().getHostAddress().equals(t)) {
+                return true;
+            }
         }
         return false;
     }
@@ -222,7 +240,9 @@ public class KyroxAntiRaid extends JavaPlugin implements Listener {
         out.add(t);
         if (base(t[0]).equals("execute")) {
             for (int i = 0; i < t.length - 1; i++) {
-                if (t[i].equalsIgnoreCase("run")) out.add(Arrays.copyOfRange(t, i + 1, t.length));
+                if (t[i].equalsIgnoreCase("run")) {
+                    out.add(Arrays.copyOfRange(t, i + 1, t.length));
+                }
             }
         }
         return out;
@@ -276,13 +296,13 @@ public class KyroxAntiRaid extends JavaPlugin implements Listener {
         ItemMeta m = it.getItemMeta();
         if (m != null) {
             m.addEnchant(Enchantment.LURE, 1, true);
-            m.addItemFlags(ItemFlag.HIDE_ENCHANTMENTS);
+            m.addItemFlags(ItemFlag.HIDE_ENCHANTS);
             it.setItemMeta(m);
         }
         return it;
     }
 
-    private String g(String s) {
+    private String green(String s) {
         return ChatColor.GREEN + "" + ChatColor.BOLD + s;
     }
 
@@ -295,14 +315,17 @@ public class KyroxAntiRaid extends JavaPlugin implements Listener {
         ItemStack dark = item(Material.BLACK_STAINED_GLASS_PANE, " ");
         ItemStack red = item(Material.RED_STAINED_GLASS_PANE, " ");
         for (int i = 0; i < 54; i++) {
-            int row = i / 9, col = i % 9;
+            int row = i / 9;
+            int col = i % 9;
             boolean edge = row == 0 || row == 5 || col == 0 || col == 8;
             inv.setItem(i, edge ? red : dark);
         }
 
         // Lag machine detector panel
         List<String> lore = new ArrayList<String>();
-        if (machines.isEmpty()) lore.add(ChatColor.GRAY + "No lag machines detected.");
+        if (machines.isEmpty()) {
+            lore.add(ChatColor.GRAY + "No lag machines detected.");
+        }
         for (int i = 0; i < machines.size(); i++) {
             Machine m = machines.get(i);
             Location l = m.loc;
@@ -317,26 +340,28 @@ public class KyroxAntiRaid extends JavaPlugin implements Listener {
                 lore.toArray(new String[0]))));
 
         // Row 1 buttons
-        inv.setItem(20, item(Material.ENDER_PEARL, g("Teleport"),
+        inv.setItem(20, item(Material.ENDER_PEARL, green("Teleport"),
                 ChatColor.GRAY + "Go to the newest lag machine"));
-        inv.setItem(22, item(Material.PACKED_ICE, g("Unfreeze All"),
+        inv.setItem(22, item(Material.PACKED_ICE, green("Unfreeze All"),
                 ChatColor.GRAY + "Release every frozen chunk"));
-        inv.setItem(24, item(Material.BARRIER, g("Clear History"),
+        inv.setItem(24, item(Material.BARRIER, green("Clear History"),
                 ChatColor.GRAY + "Wipe detected machines"));
 
         // Row 2 buttons
-        inv.setItem(29, item(Material.COMPASS, g("Refresh"), ChatColor.GRAY + "Redraw this menu"));
-        ItemStack lava = item(Material.LAVA_BUCKET, g("Lava Alerts"),
+        inv.setItem(29, item(Material.COMPASS, green("Refresh"), ChatColor.GRAY + "Redraw this menu"));
+        ItemStack lava = item(Material.LAVA_BUCKET, green("Lava Alerts"),
                 ChatColor.GRAY + "Status: " + state(lavaAlerts), ChatColor.GRAY + "Click to toggle");
         inv.setItem(31, lavaAlerts ? glow(lava) : lava);
-        ItemStack cm = item(Material.COMMAND_BLOCK, g("Command Monitor"),
+        ItemStack cm = item(Material.COMMAND_BLOCK, green("Command Monitor"),
                 ChatColor.GRAY + "Status: " + state(cmdMonitor), ChatColor.GRAY + "Click to toggle");
         inv.setItem(33, cmdMonitor ? glow(cm) : cm);
 
         // Row 3: mode + info
-        inv.setItem(38, glow(item(freezeMode ? Material.PACKED_ICE : Material.REPEATER, g("Detection Mode"),
-                ChatColor.GRAY + "Current: " + (freezeMode
-                        ? ChatColor.AQUA + "FREEZE CHUNK" : ChatColor.GREEN + "ALERT ONLY (farms safe)"),
+        String modeText = freezeMode
+                ? ChatColor.AQUA + "FREEZE CHUNK"
+                : ChatColor.GREEN + "ALERT ONLY (farms safe)";
+        inv.setItem(38, glow(item(freezeMode ? Material.PACKED_ICE : Material.REPEATER, green("Detection Mode"),
+                ChatColor.GRAY + "Current: " + modeText,
                 ChatColor.GRAY + "Alert only: staff teleport, nothing freezes",
                 ChatColor.GRAY + "Freeze: the whole chunk's redstone stops",
                 ChatColor.YELLOW + "Click to switch")));
@@ -350,7 +375,7 @@ public class KyroxAntiRaid extends JavaPlugin implements Listener {
                 ChatColor.GRAY + "Edit in console or config.yml"));
 
         // Status line
-        inv.setItem(49, item(Material.PAPER, g("Status"),
+        inv.setItem(49, item(Material.PAPER, green("Status"),
                 ChatColor.GRAY + "Anti-Lava: " + state(lavaAlerts),
                 ChatColor.GRAY + "Anti-BC Spam: " + state(true),
                 ChatColor.GRAY + "/lp Locked: " + ChatColor.GREEN + "CONSOLE ONLY",
@@ -368,40 +393,35 @@ public class KyroxAntiRaid extends JavaPlugin implements Listener {
         if (!p.hasPermission("kyrox.antiraid")) return;
         if (e.getClickedInventory() == null || e.getClickedInventory() != e.getInventory()) return;
 
-        switch (e.getSlot()) {
-            case 20:
-                if (machines.isEmpty()) {
-                    p.sendMessage(ChatColor.RED + "No lag machines to teleport to.");
-                    return;
-                }
-                Location l = machines.get(0).loc.clone().add(0.5, 1, 0.5);
-                p.closeInventory();
-                p.teleport(l);
+        int slot = e.getSlot();
+        if (slot == 20) {
+            if (machines.isEmpty()) {
+                p.sendMessage(ChatColor.RED + "No lag machines to teleport to.");
                 return;
-            case 22:
-                frozen.clear();
-                break;
-            case 24:
-                machines.clear();
-                frozen.clear();
-                break;
-            case 29:
-                break;
-            case 31:
-                lavaAlerts = !lavaAlerts;
-                save("lava-alerts", lavaAlerts);
-                break;
-            case 33:
-                cmdMonitor = !cmdMonitor;
-                save("command-monitor", cmdMonitor);
-                break;
-            case 38:
-                freezeMode = !freezeMode;
-                if (!freezeMode) frozen.clear();
-                save("freeze-mode", freezeMode);
-                break;
-            default:
-                return;
+            }
+            Location target = machines.get(0).loc.clone().add(0.5, 1, 0.5);
+            p.closeInventory();
+            p.teleport(target);
+            return;
+        } else if (slot == 22) {
+            frozen.clear();
+        } else if (slot == 24) {
+            machines.clear();
+            frozen.clear();
+        } else if (slot == 29) {
+            // refresh only
+        } else if (slot == 31) {
+            lavaAlerts = !lavaAlerts;
+            save("lava-alerts", lavaAlerts);
+        } else if (slot == 33) {
+            cmdMonitor = !cmdMonitor;
+            save("command-monitor", cmdMonitor);
+        } else if (slot == 38) {
+            freezeMode = !freezeMode;
+            if (!freezeMode) frozen.clear();
+            save("freeze-mode", freezeMode);
+        } else {
+            return;
         }
         p.playSound(p.getLocation(), Sound.UI_BUTTON_CLICK, 1f, 1f);
         openMenu(p);
@@ -445,7 +465,9 @@ public class KyroxAntiRaid extends JavaPlugin implements Listener {
             }
         }
         machines.add(0, new Machine("REDSTONE CLOCK", l, now));
-        while (machines.size() > 10) machines.remove(machines.size() - 1);
+        while (machines.size() > 10) {
+            machines.remove(machines.size() - 1);
+        }
         if (freezeMode) frozen.add(chunkKey(l));
 
         if (old == null || now - old.time > 60000L) {
@@ -584,10 +606,10 @@ public class KyroxAntiRaid extends JavaPlugin implements Listener {
     public void onCommandSend(PlayerCommandSendEvent e) {
         if (isOwner(e.getPlayer())) return;
         Collection<String> cmds = e.getCommands();
-        for (String s : locked) {
-            cmds.remove(s);
-            cmds.remove("minecraft:" + s);
-            cmds.remove("bukkit:" + s);
+        for (String x : locked) {
+            cmds.remove(x);
+            cmds.remove("minecraft:" + x);
+            cmds.remove("bukkit:" + x);
         }
     }
 
@@ -602,7 +624,9 @@ public class KyroxAntiRaid extends JavaPlugin implements Listener {
         List<String[]> cmds = expand(cmd);
         for (String[] t : cmds) {
             String b = base(t[0]);
-            if (locked.contains(b) || consoleOnly.contains(b) || b.equals("antiraid")) bad = true;
+            if (locked.contains(b) || consoleOnly.contains(b) || b.equals("antiraid")) {
+                bad = true;
+            }
         }
         if (bad) {
             e.setCancelled(true);
@@ -646,4 +670,4 @@ public class KyroxAntiRaid extends JavaPlugin implements Listener {
         e.allow();
         alert("Someone banned protected player " + p.getName() + ". The ban was removed.");
     }
-            }
+}
